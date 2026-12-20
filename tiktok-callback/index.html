@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Kết nối TikTok – Hào Hùng Sử Việt</title>
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.box{background:#fff;border:2px solid var(--gold);border-radius:12px;padding:20px;margin:20px 0;text-align:center}
+#code{font-family:ui-monospace,Consolas,monospace;font-size:1.15rem;word-break:break-all;background:#f3ece0;padding:14px;border-radius:8px;user-select:all}
+button{margin-top:14px;font-size:1.1rem;font-weight:700;padding:12px 28px;border:0;border-radius:999px;background:var(--accent);color:#fff;cursor:pointer}
+.err{color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<img src="../assets/logo.jpg" alt="Logo">
+<a class="name" href="../">Hào Hùng Sử Việt - 4000 năm</a>
+</div></header>
+<main class="wrap">
+<h1>Kết nối TikTok <span class="meta">/ TikTok authorization</span></h1>
+<div id="out"></div>
+<p class="meta">Trang này chỉ hiển thị mã trên màn hình của bạn. Mã không được lưu và không được gửi đi đâu.<br>
+This page only displays the code on your screen. It is not stored or sent anywhere.</p>
+</main>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var code = q.get('code'), state = q.get('state'), err = q.get('error'), desc = q.get('error_description');
+  var out = document.getElementById('out');
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+  if (code) {
+    out.innerHTML = '<div class="box"><p><b>Mã kết nối / Authorization code</b></p>' +
+      '<div id="code">' + esc(code) + '</div>' +
+      (state ? '<p class="meta">state: ' + esc(state) + '</p>' : '') +
+      '<button id="copy">Sao chép mã / Copy</button>' +
+      '<p><b>Gửi mã này cho Đệ ngay</b> (mã hết hạn sau vài phút).</p></div>';
+    document.getElementById('copy').onclick = function(){
+      var b = this;
+      function ok(){ b.textContent = 'Đã sao chép ✓'; }
+      if (navigator.clipboard) navigator.clipboard.writeText(code).then(ok, fallback); else fallback();
+      function fallback(){ var r=document.createRange(); r.selectNodeContents(document.getElementById('code')); var s=getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); ok(); }
+    };
+  } else if (err) {
+    out.innerHTML = '<div class="box"><p class="err">TikTok báo lỗi / Error: ' + esc(err) + '</p>' +
+      (desc ? '<p>' + esc(desc) + '</p>' : '') + '<p>Chụp màn hình này gửi cho Đệ.</p></div>';
+  } else {
+    out.innerHTML = '<div class="box"><p>Chưa có mã. Trang này mở tự động sau khi bạn cho phép ứng dụng trên TikTok.</p>' +
+      '<p class="meta">No code yet. TikTok redirects here after you authorize the app.</p></div>';
+  }
+  // Xóa mã khỏi thanh địa chỉ / lịch sử trình duyệt
+  if (history.replaceState) history.replaceState(null, '', location.pathname);
+})();
+</script>
+</body>
+</html>
